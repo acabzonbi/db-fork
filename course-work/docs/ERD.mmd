@@ -1,0 +1,98 @@
+erDiagram
+    USERS ||--o| DRIVERS : "має профіль водія"
+    DRIVERS ||--o{ VEHICLES : "володіє"
+    TARIFFS ||--o{ VEHICLES : "клас авто"
+    USERS ||--o{ RIDES : "замовляє"
+    TARIFFS ||--o{ RIDES : "обраний тариф"
+    VEHICLES |o--o{ RIDES : "виконує"
+    PROMO_CODES |o--o{ RIDES : "застосовано до"
+    RIDES ||--o| PAYMENTS : "оплата"
+    RIDES ||--o| REVIEWS : "відгук"
+
+    USERS {
+        bigint id PK
+        varchar email UK
+        varchar phone UK
+        varchar full_name
+        varchar password_hash
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz deleted_at
+    }
+    DRIVERS {
+        bigint user_id PK, FK
+        varchar license_number UK
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    TARIFFS {
+        bigint id PK
+        varchar name UK
+        numeric base_fare
+        numeric price_per_km
+        numeric price_per_min
+        numeric min_fare
+        boolean is_active
+    }
+    VEHICLES {
+        bigint id PK
+        bigint driver_id FK
+        bigint tariff_id FK
+        varchar plate_number UK
+        varchar make
+        varchar model
+        smallint manufacture_year
+        smallint seats
+        boolean is_active
+    }
+    PROMO_CODES {
+        bigint id PK
+        varchar code UK
+        smallint discount_percent
+        timestamptz valid_from
+        timestamptz valid_to
+        int max_uses
+        boolean is_active
+    }
+    RIDES {
+        bigint id PK
+        bigint passenger_id FK
+        bigint vehicle_id FK
+        bigint tariff_id FK
+        bigint promo_code_id FK
+        varchar status
+        varchar pickup_address
+        numeric pickup_lat
+        numeric pickup_lng
+        varchar dropoff_address
+        numeric dropoff_lat
+        numeric dropoff_lng
+        numeric distance_km
+        int duration_min
+        numeric estimated_price
+        numeric final_price
+        timestamptz requested_at
+        timestamptz accepted_at
+        timestamptz started_at
+        timestamptz completed_at
+        timestamptz cancelled_at
+        int version
+        timestamptz updated_at
+    }
+    PAYMENTS {
+        bigint id PK
+        bigint ride_id FK, UK
+        numeric amount
+        varchar method
+        varchar status
+        timestamptz paid_at
+        timestamptz created_at
+    }
+    REVIEWS {
+        bigint id PK
+        bigint ride_id FK, UK
+        smallint rating
+        text comment
+        timestamptz created_at
+    }
